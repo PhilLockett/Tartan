@@ -129,7 +129,7 @@ public class PrimaryController {
         initializeStatusLine();
 
         colourSelect = new ColourSelect(false);
-        colourExtend = new ColourExtend();
+        colourExtend = new ColourExtend(false);
 
         colourSelectSetUpVBox.getChildren().addAll(colourSelect, colourExtend);
         
@@ -145,6 +145,8 @@ public class PrimaryController {
         Debug.trace(DD, "PrimaryController init.");
         
         model.init(stage);
+        colourSelect.init();
+        colourExtend.init();
 
         syncUI();
         setStatusMessage("Ready.");

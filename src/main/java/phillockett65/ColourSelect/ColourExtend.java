@@ -50,6 +50,8 @@ public class ColourExtend extends GridPane {
 
     private static final String ERROR = "error-text-field";
 
+    private final boolean opacity;
+
     private CheckBox hsbCheckbox = new CheckBox("HSB");
     private CheckBox hexCheckbox = new CheckBox("Hex");
     private Button setButton = new Button(" Apply ");
@@ -190,16 +192,19 @@ public class ColourExtend extends GridPane {
     private ColourComp[] colourCompHSB = {
         new ColourComp("Hue", (c) -> { return c.getHue()/360; }, 360),
         new ColourComp("Saturation", (c) -> c.getSaturation(), 100),
-        new ColourComp("Brightness", (c) -> c.getBrightness(), 100)
+        new ColourComp("Brightness", (c) -> c.getBrightness(), 100),
+        new ColourComp("Opacity", (c) -> c.getOpacity(), 100)
     };
 
     private ColourComp[] colourCompRGB = {
         new ColourComp("Red", (c) -> c.getRed(), 255),
         new ColourComp("Green", (c) -> c.getGreen(), 255),
-        new ColourComp("Blue", (c) -> c.getBlue(), 255)
+        new ColourComp("Blue", (c) -> c.getBlue(), 255),
+        new ColourComp("Opacity", (c) -> c.getOpacity(), 255)
     };
 
     private ColourCompIO[] colourCompList = {
+        new ColourCompIO(),
         new ColourCompIO(),
         new ColourCompIO(),
         new ColourCompIO()
@@ -226,7 +231,7 @@ public class ColourExtend extends GridPane {
             }
         });
 
-        setButton.setOnAction(event -> setButton.fireEvent(new ColourEvent(ColourEvent.COLOUR_CHANGE, getColour())) );
+        setButton.setOnAction(event -> setButton.fireEvent(new ColourEvent(ColourEvent.COLOUR_CHANGE, getColour(), opacity)) );
     }
 
     private void addColumnConstraint(double width, boolean right) {
@@ -264,6 +269,10 @@ public class ColourExtend extends GridPane {
         addRowConstraint(rowHeight);    // Red.
         addRowConstraint(rowHeight);    // Green.
         addRowConstraint(rowHeight);    // Blue.
+
+        if (opacity) {
+            addRowConstraint(rowHeight);
+        }
     }
 
 
@@ -277,9 +286,9 @@ public class ColourExtend extends GridPane {
 
         this.add(hsbCheckbox, 0, 0);
         this.add(hexCheckbox, 0, 1);
-        this.add(setButton, 0, 2);
+        this.add(setButton, 0, opacity ? 3 : 2);
 
-        final int MAX = colourCompList.length;
+        final int MAX = opacity ? colourCompList.length : colourCompList.length - 1;
         for (int row = 0; row < MAX; ++row) {
             final ColourCompIO source = colourCompList[row];
             this.add(source.label, 1, row);
@@ -327,19 +336,21 @@ public class ColourExtend extends GridPane {
 
 
     private Color getColour() {
+        final double o = opacity ? colourCompList[3].getValue() : 1.0;
+
         if (isHSB()) {
             final double h = colourCompList[0].getValue() * 360;
             final double s = colourCompList[1].getValue();
             final double b = colourCompList[2].getValue();
 
-            return Color.hsb(h, s, b);
+            return Color.hsb(h, s, b, o);
         }
 
         final int r = (int)Math.round(colourCompList[0].getValue() * 255);
         final int g = (int)Math.round(colourCompList[1].getValue() * 255);
         final int b = (int)Math.round(colourCompList[2].getValue() * 255);
 
-        return Color.rgb(r, g, b);
+        return Color.rgb(r, g, b, o);
     }
 
 
@@ -361,15 +372,6 @@ public class ColourExtend extends GridPane {
     }
 
     private Color getSelectedColour() { return selectedColour; }
-
-    private void init() {
-        Debug.info(DD, "ColourSelect() init()");
-
-        buildGrid();
-        fillGrid();
-        syncGrid();
-        syncUI();
-    }
 
 
 
@@ -398,11 +400,20 @@ public class ColourExtend extends GridPane {
     /**
      * Constructor.
      */
-    public ColourExtend() {
+    public ColourExtend(boolean withAlpha) {
         super();
-        Debug.trace(DD, "ColourSelect() constructed.");
-        init();
+        Debug.trace(DD, "ColourExtend(" + withAlpha + ") constructed.");
+        opacity = withAlpha;
+
+        buildGrid();
+        fillGrid();
+        syncGrid();
+        syncUI();
      }
+
+    public void init() {
+        Debug.info(DD, "ColourExtend.init()");
+    }
 
 
 }

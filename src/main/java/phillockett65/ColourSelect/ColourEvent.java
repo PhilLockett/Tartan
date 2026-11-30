@@ -49,23 +49,25 @@ public class ColourEvent extends Event {
         new EventType<>(ColourEvent.ANY, "COLOUR_CHANGE");
 
     private final Color colour;
+    private final boolean opacity;
 
     public Color getAlphaColour() { return colour; }
     public double getRed() { return colour.getRed(); }
     public double getGreen() { return colour.getGreen(); }
     public double getBlue() { return colour.getBlue(); }
     public double getOpacity() { return colour.getOpacity(); }
-    public Color getColour() {
+    public boolean isOpacity() { return opacity; }
+    public Color getRGBColour() {
         return Color.color(getRed(), getGreen(), getBlue());
     }
-
+    public Color getColour() { return opacity ? getAlphaColour() : getRGBColour(); }
 
 
     /**
      * Creates a new {@code ColourEvent} with an event type of {@code ANY}.
      * The source and target of the event is set to {@code NULL_SOURCE_TARGET}.
      */
-    public ColourEvent() { super(ANY); colour = Color.BLACK; }
+    public ColourEvent() { super(ANY); colour = Color.BLACK; opacity = false; }
 
 
     /**
@@ -76,9 +78,10 @@ public class ColourEvent extends Event {
      * @param eventType this event represents.
      * @param colour    selected.
      */
-    public ColourEvent(EventType<? extends Event> eventType, Color colour) {
+    public ColourEvent(EventType<? extends Event> eventType, Color colour, boolean withAlpha) {
         super(eventType);
         this.colour = colour;
+        opacity = withAlpha;
     }
 
     @Override
